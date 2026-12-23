@@ -1,0 +1,63 @@
+name: Build EKG3DS v1.0 (.3dsx & .cia)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  host-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run C++17 ECG engine, catalog, quiz & storage unit tests
+        run: make test
+
+  compile-3ds:
+    needs: host-tests
+    runs-on: ubuntu-latest
+    container:
+      image: devkitpro/devkitarm:latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compile EKG3DS (ELF, SMDH, 3DSX)
+        run: make
+
+      - name: Upload compiled artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: compiled-intermediate
+          path: |
+            EKG3DS.elf
+            EKG3DS.smdh
+            EKG3DS.3dsx
+
+  package-cia:
+    needs: compile-3ds
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download compiled ELF/SMDH/3DSX
+        uses: actions/download-artifact@v4
+        with:
+          name: compiled-intermediate
+
+      - name: Package EKG3DS.cia
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/build_cia.py
+
+      - name: Upload EKG3DS v1.0 Final Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: EKG3DS-v1.0-Final
+          path: |
+            EKG3DS.3dsx
+            EKG3DS.cia

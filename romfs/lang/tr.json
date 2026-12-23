@@ -1,0 +1,13 @@
+{
+  "meta": {
+    "app": "EKG3DS",
+    "version": "1.0.0",
+    "lang": "tr"
+  },
+  "tabs": {
+    "basics": "Temel",
+    "library": "Kütüphane",
+    "quiz": "Quiz",
+    "tools": "Araçlar"
+  }
+}
